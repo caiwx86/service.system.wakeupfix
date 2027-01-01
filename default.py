@@ -13,6 +13,12 @@
 #      blob 内唤醒源为空 -> TV CEC / IR / WOL 均唤不醒。
 #      -> 自动校验、补全并重新注入。
 #
+# 实现注意：
+#   - 服务以 start="startup" 运行，与 Kodi 插件扫描并发。xbmcaddon.Addon()
+#     必须在扫描完成后再创建，否则设置定义未加载，getSettingBool 等
+#     类型化访问器会抛 TypeError: Invalid setting type。
+#   - 兜底：类型化访问器失败时回退到字符串访问器（布尔值为 "true"/"false"）。
+#
 # 注：libCEC AOCEC 线程崩溃（SIGSEGV）属于定制系统自身 bug，
 #     请换官方 CoreELEC 固件解决，本插件不处理。
 
@@ -25,9 +31,9 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-ADDON = xbmcaddon.Addon()
-ADDON_ID = ADDON.getAddonInfo("id")
+ADDON_ID = "service.system.wakeupfix"
 TAG = "[%s] " % ADDON_ID
+ADDON = None
 
 # 本插件托管的 config.ini 键（含引号写入）
 CONFIG_KEYS = [
@@ -55,9 +61,26 @@ def run(cmd, timeout=180):
         return 1, str(e)
 
 
+def get_setting_bool(setting_id, default=True):
+    """类型化访问器 + 字符串兜底，避免设置定义未就绪时崩溃。"""
+    try:
+        return ADDON.getSettingBool(setting_id)
+    except Exception:  # noqa: BLE001
+        raw = ADDON.getSetting(setting_id)
+        if raw in ("true", "false", ""):
+            if raw == "":
+                return default
+            return raw == "true"
+        return default
+
+
+def get_setting_str(setting_id):
+    return (ADDON.getSetting(setting_id) or "").strip()
+
+
 def fix_wifi_bt():
     """禁用未使用的 WiFi/蓝牙，解除挂起 EBUSY。"""
-    if not ADDON.getSettingBool("fix_wifi"):
+    if not get_setting_bool("fix_wifi"):
         return
     rc, _ = run("connmanctl disable wifi")
     run("killall hciattach 2>/dev/null")
@@ -69,9 +92,9 @@ def fix_wifi_bt():
 
 def fix_wol():
     """打开内核网卡 WOL 开关。"""
-    if not ADDON.getSettingBool("enable_wol"):
+    if not get_setting_bool("enable_wol"):
         return
-    iface = ADDON.getSettingString("wol_iface").strip() or "eth0"
+    iface = get_setting_str("wol_iface") or "eth0"
     run("ethtool -s %s wol g" % iface)
     _, out = run("ethtool %s 2>/dev/null | grep Wake-on" % iface)
     log("WOL 状态: %s" % out.replace("\n", " / "))
@@ -82,7 +105,7 @@ def fix_config_ini():
 
     返回 (changed, blob_updated)
     """
-    if not ADDON.getSettingBool("apply_config"):
+    if not get_setting_bool("apply_config"):
         return False, False
     path = "/flash/config.ini"
     if not os.path.exists(path):
@@ -94,7 +117,7 @@ def fix_config_ini():
 
     changed = False
     for setting_id, key in CONFIG_KEYS:
-        val = ADDON.getSettingString(setting_id).strip()
+        val = get_setting_str(setting_id)
         if not val:
             # 留空的键不托管（例如未配置 IR 唤醒码时不动 remotewakeup）
             continue
@@ -148,9 +171,11 @@ def fix_config_ini():
 
 
 def main():
-    # 等 Kodi/网络就绪，避免 connmanctl/ethtool 过早执行
+    global ADDON
+    # 等 Kodi 完成插件扫描后再创建 Addon 对象，否则设置定义未加载
     time.sleep(25)
-    log("启动：开始应用唤醒链路修复")
+    ADDON = xbmcaddon.Addon()
+    log("启动：开始应用唤醒链路修复（raw fix_wifi=%r）" % ADDON.getSetting("fix_wifi"))
     fix_wifi_bt()
     fix_wol()
     try:
@@ -161,5 +186,4 @@ def main():
 
 
 if __name__ == "__main__":
-    monitor = xbmc.Monitor()
     main()

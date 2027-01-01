@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="service.system.wakeupfix" name="WakeUp Fix (Suspend/CEC/IR/WOL)" version="1.0.1" provider-name="caiwx86">
+<addon id="service.system.wakeupfix" name="WakeUp Fix (Suspend/CEC/IR/WOL)" version="1.0.3" provider-name="caiwx86">
   <requires>
     <import addon="xbmc.python" version="3.0.0"/>
   </requires>
@@ -19,7 +19,9 @@
     <license>MIT</license>
     <forum>https://discourse.coreelec.org</forum>
     <source>https://kodi.wiki</source>
-    <news>1.0.1 修复 settings.xml：按 Kodi 19+ settings v2 规范补充 control 元素与 category 分组
+    <news>1.0.3 settings.xml 改用 settings v1 格式（本机实测 v2 不会被设置管理器加载；v1 全版本兼容）
+1.0.2 修复服务启动时序：Addon 对象延迟到插件扫描完成后创建，类型化设置访问器增加字符串兜底
+1.0.1 修复 settings.xml：按 Kodi 19+ settings v2 规范补充 control 元素与 category 分组
 1.0.0 首版：WiFi/BT 挂起修复、WOL 开启、config.ini 唤醒配置自动维护</news>
   </extension>
 </addon>
