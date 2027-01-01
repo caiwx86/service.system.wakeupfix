@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="service.system.wakeupfix" name="WakeUp Fix (Suspend/CEC/IR/WOL)" version="1.0.0" provider-name="caiwx86">
+  <requires>
+    <import addon="xbmc.python" version="3.0.0"/>
+  </requires>
+  <extension point="xbmc.service" library="default.py" start="startup"/>
+  <extension point="xbmc.addon.metadata">
+    <summary lang="zh_CN">CoreELEC 唤醒链路自动修复：挂起失败(EBUSY)、WiFi/BT 禁用、WOL 开启、config.ini 唤醒配置自动维护与 bl301 注入</summary>
+    <description lang="zh_CN">
+修复 Amlogic 盒子在 CoreELEC 下的待机/唤醒问题：
+1. 禁用未使用的 WiFi/蓝牙（修复 sdio 设备导致的挂起失败 Device or resource busy）
+2. 开启有线网卡 Wake-on-LAN（ethtool wol g）
+3. 自动维护 /flash/config.ini 中的 cec_func_config / remotewakeup / remotewakeupmask / decode_type（含引号格式校验）
+4. 配置变更后自动重跑 inject_bl301 并提示重启
+
+注意：config.ini 值必须带单引号（如 remotewakeup='0xff0014eb'），否则注入工具解析为 0。
+    </description>
+    <platform>linux</platform>
+    <license>MIT</license>
+    <forum>https://discourse.coreelec.org</forum>
+    <source>https://kodi.wiki</source>
+    <news>1.0.0 首版：WiFi/BT 挂起修复、WOL 开启、config.ini 唤醒配置自动维护</news>
+  </extension>
+</addon>
