@@ -1,43 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <settings version="2">
-    <setting id="fix_wifi" type="boolean" default="true">
-        <level>0</level>
-        <label>禁用未使用的 WiFi/蓝牙（修复挂起失败 EBUSY）</label>
-        <help>WiFi SDIO 设备拒绝休眠时，内核挂起会以 error -16 失败。仅在使用有线网络时启用本项。</help>
-    </setting>
-    <setting id="enable_wol" type="boolean" default="true">
-        <level>0</level>
-        <label>开启有线网卡 Wake-on-LAN</label>
-        <help>执行 ethtool -s &lt;iface&gt; wol g。bl301 blob 已支持 WOL，但内核默认 Wake-on: d 会禁用 PHY 唤醒。</help>
-    </setting>
-    <setting id="wol_iface" type="string" default="eth0">
-        <level>0</level>
-        <label>WOL 网卡接口名</label>
-        <help>默认 eth0。</help>
-    </setting>
-    <setting id="apply_config" type="boolean" default="true">
-        <level>0</level>
-        <label>自动维护 config.ini 唤醒配置并重新注入 bl301</label>
-        <help>校验/写入 /flash/config.ini 中的 cec_func_config、remotewakeup、remotewakeupmask、decode_type，变更后自动重跑 inject_bl301。</help>
-    </setting>
-    <setting id="cec_func_config" type="string" default="7f">
-        <level>0</level>
-        <label>CEC 功能位 (cec_func_config)</label>
-        <help>0x7f = 启用全部 CEC 功能（含 TV 开机唤醒盒子）。写入 config.ini，由 bl301 blob 使用。</help>
-    </setting>
-    <setting id="remotewakeup" type="string" default="">
-        <level>0</level>
-        <label>IR 唤醒码 (remotewakeup)</label>
-        <help>格式：NEC 32位帧 = custom_code(16bit)+键码(8bit)+键码反码(8bit)，例：0xff0014eb。留空则不管理此键。可用 ir-keytable -u 实测获取。</help>
-    </setting>
-    <setting id="remotewakeupmask" type="string" default="0xffffffff">
-        <level>0</level>
-        <label>IR 唤醒码掩码 (remotewakeupmask)</label>
-        <help>默认 0xffffffff = 全位匹配。</help>
-    </setting>
-    <setting id="decode_type" type="string" default="0x0">
-        <level>0</level>
-        <label>IR 协议类型 (decode_type)</label>
-        <help>0x0 = NEC（绝大多数遥控器）。</help>
-    </setting>
+    <category label="唤醒链路修复">
+        <setting id="fix_wifi" type="boolean" default="true">
+            <level>0</level>
+            <label>禁用未使用的 WiFi/蓝牙（修复挂起失败 EBUSY）</label>
+            <help>WiFi SDIO 设备拒绝休眠时，内核挂起会以 error -16 失败。仅在使用有线网络时启用本项。</help>
+            <control type="toggle"/>
+        </setting>
+        <setting id="enable_wol" type="boolean" default="true">
+            <level>0</level>
+            <label>开启有线网卡 Wake-on-LAN</label>
+            <help>执行 ethtool -s 接口名 wol g。bl301 blob 已支持 WOL，但内核默认 Wake-on: d 会禁用 PHY 唤醒。</help>
+            <control type="toggle"/>
+        </setting>
+        <setting id="wol_iface" type="string" default="eth0">
+            <level>0</level>
+            <label>WOL 网卡接口名</label>
+            <help>默认 eth0。</help>
+            <control type="edit" format="string"/>
+        </setting>
+        <setting id="apply_config" type="boolean" default="true">
+            <level>0</level>
+            <label>自动维护 config.ini 唤醒配置并重新注入 bl301</label>
+            <help>校验/写入 /flash/config.ini 中的 cec_func_config、remotewakeup、remotewakeupmask、decode_type，变更后自动重跑 inject_bl301。</help>
+            <control type="toggle"/>
+        </setting>
+    </category>
+    <category label="config.ini 唤醒键（须带单引号写入）">
+        <setting id="cec_func_config" type="string" default="7f">
+            <level>0</level>
+            <label>CEC 功能位 (cec_func_config)</label>
+            <help>0x7f = 启用全部 CEC 功能（含 TV 开机唤醒盒子）。写入 config.ini，由 bl301 blob 使用。</help>
+            <control type="edit" format="string"/>
+        </setting>
+        <setting id="remotewakeup" type="string" default="">
+            <level>0</level>
+            <label>IR 唤醒码 (remotewakeup)</label>
+            <help>格式：NEC 32位帧 = custom_code(16bit)+键码(8bit)+键码反码(8bit)，例：0xff0014eb。留空则不管理此键。可用 ir-keytable -u 实测获取。</help>
+            <control type="edit" format="string"/>
+        </setting>
+        <setting id="remotewakeupmask" type="string" default="0xffffffff">
+            <level>0</level>
+            <label>IR 唤醒码掩码 (remotewakeupmask)</label>
+            <help>默认 0xffffffff = 全位匹配。</help>
+            <control type="edit" format="string"/>
+        </setting>
+        <setting id="decode_type" type="string" default="0x0">
+            <level>0</level>
+            <label>IR 协议类型 (decode_type)</label>
+            <help>0x0 = NEC（绝大多数遥控器）。</help>
+            <control type="edit" format="string"/>
+        </setting>
+    </category>
 </settings>
